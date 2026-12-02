@@ -13,6 +13,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import glob
 import importlib
 import os
 from typing import Optional
@@ -217,6 +218,20 @@ def load_model_state_dict_from_checkpoint(
 
     load_from_local = True
     local_s3_ckpt_fp = get_checkpoint_path(cur_key_ckpt_full_path)
+    if load_from_local and os.path.isdir(local_s3_ckpt_fp):
+        # easy_io.load() can't read a directory: use a *.pt inside it, or DCP.
+        consolidated = sorted(glob.glob(os.path.join(local_s3_ckpt_fp, "*.pt")))
+        if consolidated:
+            local_s3_ckpt_fp = consolidated[0]
+            checkpoint_format = "pt"
+        elif os.path.exists(os.path.join(local_s3_ckpt_fp, ".metadata")):
+            load_from_local = False
+            checkpoint_format = "dcp"
+        else:
+            raise ValueError(
+                f"{local_s3_ckpt_fp} is a directory holding neither a consolidated *.pt "
+                "nor a DCP checkpoint; pass the consolidated model.pt file instead."
+            )
 
     if SMOKE:
         return model
