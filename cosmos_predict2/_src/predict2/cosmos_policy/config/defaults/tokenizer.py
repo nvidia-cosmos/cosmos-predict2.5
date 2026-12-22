@@ -24,7 +24,7 @@ from cosmos_predict2._src.predict2.cosmos_policy.tokenizers.wan2pt1 import Wan2p
 
 # Policy-specific wan2pt1 tokenizer with deterministic seeding
 PolicyWan2pt1VAEConfig = L(Wan2pt1VAEInterface)(
-    vae_pth="hf://nvidia/Cosmos-Predict2-2B-Video2World/tokenizer/tokenizer.pth",
+    vae_pth="s3://bucket/cosmos_diffusion_v2/pretrain_weights/tokenizer/wan2pt1/Wan2.1_VAE.pth",
     s3_credential_path="credentials/s3_training.secret",
     load_mean_std=False,
     temporal_window=4,
